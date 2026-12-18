@@ -1,0 +1,101 @@
+=== service_center_db (оригинал) ===
+--- Количество записей
+ table_name  | rows  
+-------------+-------
+ clients     |    20
+ employees   |     5
+ devices     |    30
+ services    |    10
+ orders      | 10050
+ order_items | 20100
+(6 rows)
+
+--- Ограничения по типам (p - PK, f - FK, u - UNIQUE, c - CHECK)
+ contype | count 
+---------+-------
+ c       |    12
+ f       |     5
+ p       |     6
+ u       |     4
+(4 rows)
+
+--- Индексы
+  tablename  |          indexname           
+-------------+------------------------------
+ clients     | clients_pkey
+ clients     | uq_clients_phone
+ devices     | devices_pkey
+ devices     | uq_devices_serial
+ employees   | employees_pkey
+ order_items | order_items_pkey
+ order_items | uq_order_items_order_service
+ orders      | idx_orders_accepted_on
+ orders      | idx_orders_device_id
+ orders      | idx_orders_status_planned
+ orders      | orders_pkey
+ services    | services_pkey
+ services    | uq_services_name
+(13 rows)
+
+--- Контрольная сумма данных заказов и позиций
+            orders_md5            
+----------------------------------
+ 8fd3cb5b1a44872e79657f9693243bab
+(1 row)
+
+            items_md5             
+----------------------------------
+ aff650a5cc425068dd68a5a58c778c60
+(1 row)
+
+
+=== restore_test (восстановленная копия) ===
+--- Количество записей
+ table_name  | rows  
+-------------+-------
+ clients     |    20
+ employees   |     5
+ devices     |    30
+ services    |    10
+ orders      | 10050
+ order_items | 20100
+(6 rows)
+
+--- Ограничения по типам (p - PK, f - FK, u - UNIQUE, c - CHECK)
+ contype | count 
+---------+-------
+ c       |    12
+ f       |     5
+ p       |     6
+ u       |     4
+(4 rows)
+
+--- Индексы
+  tablename  |          indexname           
+-------------+------------------------------
+ clients     | clients_pkey
+ clients     | uq_clients_phone
+ devices     | devices_pkey
+ devices     | uq_devices_serial
+ employees   | employees_pkey
+ order_items | order_items_pkey
+ order_items | uq_order_items_order_service
+ orders      | idx_orders_accepted_on
+ orders      | idx_orders_device_id
+ orders      | idx_orders_status_planned
+ orders      | orders_pkey
+ services    | services_pkey
+ services    | uq_services_name
+(13 rows)
+
+--- Контрольная сумма данных заказов и позиций
+            orders_md5            
+----------------------------------
+ 8fd3cb5b1a44872e79657f9693243bab
+(1 row)
+
+            items_md5             
+----------------------------------
+ aff650a5cc425068dd68a5a58c778c60
+(1 row)
+

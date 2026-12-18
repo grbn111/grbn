@@ -1,0 +1,408 @@
+SET search_path TO service_center, public;
+SET
+SELECT
+    o.order_id,
+    o.accepted_on,
+    o.planned_completion_on,
+    o.status,
+    e.full_name AS responsible_employee
+FROM orders o
+JOIN employees e ON e.employee_id = o.employee_id
+WHERE o.status IN ('accepted', 'in_progress')
+  AND o.accepted_on BETWEEN CURRENT_DATE - 180 AND CURRENT_DATE
+ORDER BY o.accepted_on;
+ order_id | accepted_on | planned_completion_on |   status    |   responsible_employee   
+----------+-------------+-----------------------+-------------+--------------------------
+       23 | 2026-06-30  | 2026-07-08            | accepted    | Морозова Елена Сергеевна
+       47 | 2026-07-02  | 2026-07-14            | accepted    | Морозова Елена Сергеевна
+       22 | 2026-07-07  | 2026-07-14            | accepted    | Волков Дмитрий Игоревич
+       46 | 2026-07-09  | 2026-07-20            | accepted    | Волков Дмитрий Игоревич
+       21 | 2026-07-14  | 2026-07-20            | accepted    | Соколова Анна Павловна
+       45 | 2026-07-16  | 2026-07-26            | in_progress | Соколова Анна Павловна
+       19 | 2026-07-28  | 2026-08-21            | accepted    | Морозова Елена Сергеевна
+       43 | 2026-07-30  | 2026-08-07            | accepted    | Морозова Елена Сергеевна
+       18 | 2026-08-04  | 2026-08-06            | in_progress | Волков Дмитрий Игоревич
+       42 | 2026-08-06  | 2026-08-08            | accepted    | Волков Дмитрий Игоревич
+       17 | 2026-08-11  | 2026-09-02            | accepted    | Соколова Анна Павловна
+       41 | 2026-08-13  | 2026-08-19            | accepted    | Соколова Анна Павловна
+       15 | 2026-08-25  | 2026-09-14            | accepted    | Морозова Елена Сергеевна
+       39 | 2026-08-27  | 2026-09-20            | accepted    | Морозова Елена Сергеевна
+       14 | 2026-09-01  | 2026-09-20            | accepted    | Волков Дмитрий Игоревич
+       38 | 2026-09-03  | 2026-09-26            | accepted    | Волков Дмитрий Игоревич
+       13 | 2026-09-08  | 2026-09-26            | accepted    | Соколова Анна Павловна
+       37 | 2026-09-10  | 2026-10-02            | accepted    | Соколова Анна Павловна
+       11 | 2026-09-22  | 2026-10-08            | accepted    | Морозова Елена Сергеевна
+       35 | 2026-09-24  | 2026-10-14            | accepted    | Морозова Елена Сергеевна
+       34 | 2026-10-01  | 2026-10-20            | accepted    | Волков Дмитрий Игоревич
+        9 | 2026-10-06  | 2026-10-20            | in_progress | Соколова Анна Павловна
+       33 | 2026-10-08  | 2026-10-26            | accepted    | Соколова Анна Павловна
+        7 | 2026-10-20  | 2026-11-01            | accepted    | Морозова Елена Сергеевна
+       31 | 2026-10-22  | 2026-11-07            | accepted    | Морозова Елена Сергеевна
+        6 | 2026-10-27  | 2026-10-29            | accepted    | Волков Дмитрий Игоревич
+        5 | 2026-11-03  | 2026-11-13            | accepted    | Соколова Анна Павловна
+       29 | 2026-11-05  | 2026-11-19            | accepted    | Соколова Анна Павловна
+        3 | 2026-11-17  | 2026-11-25            | accepted    | Морозова Елена Сергеевна
+       27 | 2026-11-19  | 2026-12-01            | in_progress | Морозова Елена Сергеевна
+        2 | 2026-11-24  | 2026-12-01            | accepted    | Волков Дмитрий Игоревич
+       26 | 2026-11-26  | 2026-12-07            | accepted    | Волков Дмитрий Игоревич
+        1 | 2026-12-01  | 2026-12-07            | accepted    | Соколова Анна Павловна
+       25 | 2026-12-03  | 2026-12-13            | accepted    | Соколова Анна Павловна
+       49 | 2026-12-05  | 2026-12-19            | accepted    | Соколова Анна Павловна
+(35 rows)
+
+SELECT 'client' AS entity_type,
+       c.client_id AS entity_id,
+       c.full_name AS label,
+       c.phone
+FROM clients c
+WHERE c.full_name ILIKE '%иван%'          -- часть ФИО клиента
+UNION ALL
+SELECT 'device' AS entity_type,
+       d.device_id AS entity_id,
+       d.brand || ' ' || d.model AS label,
+       cl.phone
+FROM devices d
+JOIN clients cl ON cl.client_id = d.client_id
+WHERE d.brand ILIKE '%samsung%'           -- часть бренда
+   OR d.model ILIKE '%note%';
+ entity_type | entity_id |         label         |    phone     
+-------------+-----------+-----------------------+--------------
+ client      |         1 | Иванов Иван Иванович  | +79000000001
+ device      |         1 | Samsung Galaxy S23    | +79000000001
+ device      |         2 | Xiaomi Redmi Note 12  | +79000000002
+ device      |         6 | Samsung Galaxy Tab S9 | +79000000006
+ device      |        11 | Samsung Galaxy S23    | +79000000011
+ device      |        12 | Xiaomi Redmi Note 12  | +79000000012
+ device      |        16 | Samsung Galaxy Tab S9 | +79000000016
+ device      |        21 | Samsung Galaxy S23    | +79000000002
+ device      |        22 | Xiaomi Redmi Note 12  | +79000000003
+ device      |        26 | Samsung Galaxy Tab S9 | +79000000007
+(10 rows)
+
+SELECT
+    o.order_id,
+    o.accepted_on,
+    o.status,
+    c.full_name  AS client_name,
+    c.phone      AS client_phone,
+    d.brand || ' ' || d.model AS device,
+    e.full_name  AS employee_name,
+    e.position   AS employee_position
+FROM orders o
+JOIN devices   d ON d.device_id   = o.device_id
+JOIN clients   c ON c.client_id   = d.client_id
+JOIN employees e ON e.employee_id = o.employee_id
+ORDER BY o.order_id;
+ order_id | accepted_on |   status    |         client_name         | client_phone |        device         |      employee_name       | employee_position 
+----------+-------------+-------------+-----------------------------+--------------+-----------------------+--------------------------+-------------------
+        1 | 2026-12-01  | accepted    | Иванов Иван Иванович        | +79000000001 | Samsung Galaxy S23    | Соколова Анна Павловна   | Старший мастер
+        2 | 2026-11-24  | accepted    | Петрова Мария Сергеевна     | +79000000002 | Xiaomi Redmi Note 12  | Волков Дмитрий Игоревич  | Мастер по ремонту
+        3 | 2026-11-17  | accepted    | Сидоров Алексей Дмитриевич  | +79000000003 | Lenovo ThinkPad T14   | Морозова Елена Сергеевна | Инженер
+        4 | 2026-11-10  | completed   | Козлова Анна Викторовна     | +79000000004 | HP Pavilion 15        | Лебедев Артём Николаевич | Техник
+        5 | 2026-11-03  | accepted    | Новиков Сергей Павлович     | +79000000005 | Apple MacBook Air     | Соколова Анна Павловна   | Старший мастер
+        6 | 2026-10-27  | accepted    | Фёдорова Ольга Игоревна     | +79000000006 | Samsung Galaxy Tab S9 | Волков Дмитрий Игоревич  | Мастер по ремонту
+        7 | 2026-10-20  | accepted    | Смирнов Дмитрий Олегович    | +79000000007 | Huawei MatePad 11     | Морозова Елена Сергеевна | Инженер
+        8 | 2026-10-13  | completed   | Орлова Наталья Андреевна    | +79000000008 | Dell Inspiron 15      | Лебедев Артём Николаевич | Техник
+        9 | 2026-10-06  | in_progress | Васильев Игорь Сергеевич    | +79000000009 | ASUS Zenbook 14       | Соколова Анна Павловна   | Старший мастер
+       10 | 2026-09-29  | cancelled   | Захарова Елена Николаевна   | +79000000010 | Apple iPhone 13       | Волков Дмитрий Игоревич  | Мастер по ремонту
+       11 | 2026-09-22  | accepted    | Павлов Артём Владимирович   | +79000000011 | Samsung Galaxy S23    | Морозова Елена Сергеевна | Инженер
+       12 | 2026-09-15  | completed   | Киселёва Юлия Павловна      | +79000000012 | Xiaomi Redmi Note 12  | Лебедев Артём Николаевич | Техник
+       13 | 2026-09-08  | accepted    | Громов Максим Андреевич     | +79000000013 | Lenovo ThinkPad T14   | Соколова Анна Павловна   | Старший мастер
+       14 | 2026-09-01  | accepted    | Титова Светлана Дмитриевна  | +79000000014 | HP Pavilion 15        | Волков Дмитрий Игоревич  | Мастер по ремонту
+       15 | 2026-08-25  | accepted    | Белов Никита Игоревич       | +79000000015 | Apple MacBook Air     | Морозова Елена Сергеевна | Инженер
+       16 | 2026-08-18  | completed   | Егорова Алина Сергеевна     | +79000000016 | Samsung Galaxy Tab S9 | Лебедев Артём Николаевич | Техник
+       17 | 2026-08-11  | accepted    | Куликов Павел Игоревич      | +79000000017 | Huawei MatePad 11     | Соколова Анна Павловна   | Старший мастер
+       18 | 2026-08-04  | in_progress | Медведева Дарья Олеговна    | +79000000018 | Dell Inspiron 15      | Волков Дмитрий Игоревич  | Мастер по ремонту
+       19 | 2026-07-28  | accepted    | Тарасов Владимир Николаевич | +79000000019 | ASUS Zenbook 14       | Морозова Елена Сергеевна | Инженер
+       20 | 2026-07-21  | cancelled   | Иванов Иван Иванович        | +79000000001 | Apple iPhone 13       | Лебедев Артём Николаевич | Техник
+       21 | 2026-07-14  | accepted    | Петрова Мария Сергеевна     | +79000000002 | Samsung Galaxy S23    | Соколова Анна Павловна   | Старший мастер
+       22 | 2026-07-07  | accepted    | Сидоров Алексей Дмитриевич  | +79000000003 | Xiaomi Redmi Note 12  | Волков Дмитрий Игоревич  | Мастер по ремонту
+       23 | 2026-06-30  | accepted    | Козлова Анна Викторовна     | +79000000004 | Lenovo ThinkPad T14   | Морозова Елена Сергеевна | Инженер
+       24 | 2026-06-23  | completed   | Новиков Сергей Павлович     | +79000000005 | HP Pavilion 15        | Лебедев Артём Николаевич | Техник
+       25 | 2026-12-03  | accepted    | Фёдорова Ольга Игоревна     | +79000000006 | Apple MacBook Air     | Соколова Анна Павловна   | Старший мастер
+       26 | 2026-11-26  | accepted    | Смирнов Дмитрий Олегович    | +79000000007 | Samsung Galaxy Tab S9 | Волков Дмитрий Игоревич  | Мастер по ремонту
+       27 | 2026-11-19  | in_progress | Орлова Наталья Андреевна    | +79000000008 | Huawei MatePad 11     | Морозова Елена Сергеевна | Инженер
+       28 | 2026-11-12  | completed   | Васильев Игорь Сергеевич    | +79000000009 | Dell Inspiron 15      | Лебедев Артём Николаевич | Техник
+       29 | 2026-11-05  | accepted    | Иванов Иван Иванович        | +79000000001 | Samsung Galaxy S23    | Соколова Анна Павловна   | Старший мастер
+       30 | 2026-10-29  | cancelled   | Петрова Мария Сергеевна     | +79000000002 | Xiaomi Redmi Note 12  | Волков Дмитрий Игоревич  | Мастер по ремонту
+       31 | 2026-10-22  | accepted    | Сидоров Алексей Дмитриевич  | +79000000003 | Lenovo ThinkPad T14   | Морозова Елена Сергеевна | Инженер
+       32 | 2026-10-15  | completed   | Козлова Анна Викторовна     | +79000000004 | HP Pavilion 15        | Лебедев Артём Николаевич | Техник
+       33 | 2026-10-08  | accepted    | Новиков Сергей Павлович     | +79000000005 | Apple MacBook Air     | Соколова Анна Павловна   | Старший мастер
+       34 | 2026-10-01  | accepted    | Фёдорова Ольга Игоревна     | +79000000006 | Samsung Galaxy Tab S9 | Волков Дмитрий Игоревич  | Мастер по ремонту
+       35 | 2026-09-24  | accepted    | Смирнов Дмитрий Олегович    | +79000000007 | Huawei MatePad 11     | Морозова Елена Сергеевна | Инженер
+       36 | 2026-09-17  | completed   | Орлова Наталья Андреевна    | +79000000008 | Dell Inspiron 15      | Лебедев Артём Николаевич | Техник
+       37 | 2026-09-10  | accepted    | Васильев Игорь Сергеевич    | +79000000009 | ASUS Zenbook 14       | Соколова Анна Павловна   | Старший мастер
+       38 | 2026-09-03  | accepted    | Захарова Елена Николаевна   | +79000000010 | Apple iPhone 13       | Волков Дмитрий Игоревич  | Мастер по ремонту
+       39 | 2026-08-27  | accepted    | Павлов Артём Владимирович   | +79000000011 | Samsung Galaxy S23    | Морозова Елена Сергеевна | Инженер
+       40 | 2026-08-20  | cancelled   | Киселёва Юлия Павловна      | +79000000012 | Xiaomi Redmi Note 12  | Лебедев Артём Николаевич | Техник
+       41 | 2026-08-13  | accepted    | Громов Максим Андреевич     | +79000000013 | Lenovo ThinkPad T14   | Соколова Анна Павловна   | Старший мастер
+       42 | 2026-08-06  | accepted    | Титова Светлана Дмитриевна  | +79000000014 | HP Pavilion 15        | Волков Дмитрий Игоревич  | Мастер по ремонту
+       43 | 2026-07-30  | accepted    | Белов Никита Игоревич       | +79000000015 | Apple MacBook Air     | Морозова Елена Сергеевна | Инженер
+       44 | 2026-07-23  | completed   | Егорова Алина Сергеевна     | +79000000016 | Samsung Galaxy Tab S9 | Лебедев Артём Николаевич | Техник
+       45 | 2026-07-16  | in_progress | Куликов Павел Игоревич      | +79000000017 | Huawei MatePad 11     | Соколова Анна Павловна   | Старший мастер
+       46 | 2026-07-09  | accepted    | Медведева Дарья Олеговна    | +79000000018 | Dell Inspiron 15      | Волков Дмитрий Игоревич  | Мастер по ремонту
+       47 | 2026-07-02  | accepted    | Тарасов Владимир Николаевич | +79000000019 | ASUS Zenbook 14       | Морозова Елена Сергеевна | Инженер
+       48 | 2026-06-25  | completed   | Иванов Иван Иванович        | +79000000001 | Apple iPhone 13       | Лебедев Артём Николаевич | Техник
+       49 | 2026-12-05  | accepted    | Петрова Мария Сергеевна     | +79000000002 | Samsung Galaxy S23    | Соколова Анна Павловна   | Старший мастер
+       50 | 2026-11-28  | cancelled   | Сидоров Алексей Дмитриевич  | +79000000003 | Xiaomi Redmi Note 12  | Волков Дмитрий Игоревич  | Мастер по ремонту
+(50 rows)
+
+SELECT
+    c.client_id,
+    c.full_name,
+    c.phone,
+    COUNT(DISTINCT o.order_id) AS orders_count
+FROM clients c
+LEFT JOIN devices d ON d.client_id = c.client_id
+LEFT JOIN orders  o ON o.device_id = d.device_id
+GROUP BY c.client_id, c.full_name, c.phone
+ORDER BY c.client_id;
+ client_id |          full_name          |    phone     | orders_count 
+-----------+-----------------------------+--------------+--------------
+         1 | Иванов Иван Иванович        | +79000000001 |            4
+         2 | Петрова Мария Сергеевна     | +79000000002 |            4
+         3 | Сидоров Алексей Дмитриевич  | +79000000003 |            4
+         4 | Козлова Анна Викторовна     | +79000000004 |            3
+         5 | Новиков Сергей Павлович     | +79000000005 |            3
+         6 | Фёдорова Ольга Игоревна     | +79000000006 |            3
+         7 | Смирнов Дмитрий Олегович    | +79000000007 |            3
+         8 | Орлова Наталья Андреевна    | +79000000008 |            3
+         9 | Васильев Игорь Сергеевич    | +79000000009 |            3
+        10 | Захарова Елена Николаевна   | +79000000010 |            2
+        11 | Павлов Артём Владимирович   | +79000000011 |            2
+        12 | Киселёва Юлия Павловна      | +79000000012 |            2
+        13 | Громов Максим Андреевич     | +79000000013 |            2
+        14 | Титова Светлана Дмитриевна  | +79000000014 |            2
+        15 | Белов Никита Игоревич       | +79000000015 |            2
+        16 | Егорова Алина Сергеевна     | +79000000016 |            2
+        17 | Куликов Павел Игоревич      | +79000000017 |            2
+        18 | Медведева Дарья Олеговна    | +79000000018 |            2
+        19 | Тарасов Владимир Николаевич | +79000000019 |            2
+        20 | Степанова Полина Артёмовна  | +79000000020 |            0
+(20 rows)
+
+SELECT
+    o.order_id,
+    o.status,
+    COUNT(oi.order_item_id)              AS items_count,
+    SUM(oi.quantity * oi.unit_price)     AS total_cost
+FROM orders o
+JOIN order_items oi ON oi.order_id = o.order_id
+GROUP BY o.order_id, o.status
+ORDER BY o.order_id;
+ order_id |   status    | items_count | total_cost 
+----------+-------------+-------------+------------
+        1 | accepted    |           2 |    7000.00
+        2 | accepted    |           2 |    4800.00
+        3 | accepted    |           2 |   14500.00
+        4 | completed   |           2 |    5100.00
+        5 | accepted    |           2 |   12400.00
+        6 | accepted    |           2 |    3300.00
+        7 | accepted    |           2 |    6600.00
+        8 | completed   |           2 |   14500.00
+        9 | in_progress |           2 |    4300.00
+       10 | cancelled   |           2 |   15300.00
+       11 | accepted    |           2 |    6500.00
+       12 | completed   |           2 |    8800.00
+       13 | accepted    |           2 |    6000.00
+       14 | accepted    |           2 |    4200.00
+       15 | accepted    |           2 |   21600.00
+       16 | completed   |           2 |    3200.00
+       17 | accepted    |           2 |    4200.00
+       18 | in_progress |           2 |   23000.00
+       19 | accepted    |           2 |    3300.00
+       20 | cancelled   |           2 |    8100.00
+       21 | accepted    |           2 |   10500.00
+       22 | accepted    |           2 |   10400.00
+       23 | accepted    |           2 |    9500.00
+       24 | completed   |           2 |    6900.00
+       25 | accepted    |           2 |   21200.00
+       26 | accepted    |           2 |    1900.00
+       27 | in_progress |           2 |    7200.00
+       28 | completed   |           2 |   13500.00
+       29 | accepted    |           2 |    2600.00
+       30 | cancelled   |           2 |   14400.00
+       31 | accepted    |           2 |    7000.00
+       32 | completed   |           2 |    4800.00
+       33 | accepted    |           2 |   14500.00
+       34 | accepted    |           2 |    5100.00
+       35 | accepted    |           2 |   12400.00
+       36 | completed   |           2 |    3300.00
+       37 | accepted    |           2 |    6600.00
+       38 | accepted    |           2 |   14500.00
+       39 | accepted    |           2 |    4300.00
+       40 | cancelled   |           2 |   15300.00
+       41 | accepted    |           2 |    6500.00
+       42 | accepted    |           2 |    8800.00
+       43 | accepted    |           2 |    6000.00
+       44 | completed   |           2 |    4200.00
+       45 | in_progress |           2 |   21600.00
+       46 | accepted    |           2 |    3200.00
+       47 | accepted    |           2 |    4200.00
+       48 | completed   |           2 |   23000.00
+       49 | accepted    |           2 |    3300.00
+       50 | cancelled   |           2 |    8100.00
+(50 rows)
+
+SELECT
+    e.employee_id,
+    e.full_name,
+    e.position,
+    COUNT(o.order_id) AS completed_orders
+FROM employees e
+JOIN orders o ON o.employee_id = e.employee_id
+WHERE o.status = 'completed'
+GROUP BY e.employee_id, e.full_name, e.position
+HAVING COUNT(o.order_id) >= 2
+ORDER BY completed_orders DESC, e.full_name;
+ employee_id |        full_name         | position | completed_orders 
+-------------+--------------------------+----------+------------------
+           4 | Лебедев Артём Николаевич | Техник   |               10
+(1 row)
+
+WITH order_costs AS (
+    SELECT
+        o.order_id,
+        o.status,
+        o.accepted_on,
+        SUM(oi.quantity * oi.unit_price) AS total_cost
+    FROM orders o
+    JOIN order_items oi ON oi.order_id = o.order_id
+    GROUP BY o.order_id, o.status, o.accepted_on
+),
+avg_cost AS (
+    SELECT AVG(total_cost) AS avg_total
+    FROM order_costs
+)
+SELECT
+    oc.order_id,
+    oc.accepted_on,
+    oc.status,
+    oc.total_cost,
+    ac.avg_total AS average_cost
+FROM order_costs oc
+CROSS JOIN avg_cost ac
+WHERE oc.total_cost > ac.avg_total
+ORDER BY oc.total_cost DESC;
+ order_id | accepted_on |   status    | total_cost |     average_cost      
+----------+-------------+-------------+------------+-----------------------
+       18 | 2026-08-04  | in_progress |   23000.00 | 9030.0000000000000000
+       48 | 2026-06-25  | completed   |   23000.00 | 9030.0000000000000000
+       45 | 2026-07-16  | in_progress |   21600.00 | 9030.0000000000000000
+       15 | 2026-08-25  | accepted    |   21600.00 | 9030.0000000000000000
+       25 | 2026-12-03  | accepted    |   21200.00 | 9030.0000000000000000
+       40 | 2026-08-20  | cancelled   |   15300.00 | 9030.0000000000000000
+       10 | 2026-09-29  | cancelled   |   15300.00 | 9030.0000000000000000
+       33 | 2026-10-08  | accepted    |   14500.00 | 9030.0000000000000000
+       38 | 2026-09-03  | accepted    |   14500.00 | 9030.0000000000000000
+        3 | 2026-11-17  | accepted    |   14500.00 | 9030.0000000000000000
+        8 | 2026-10-13  | completed   |   14500.00 | 9030.0000000000000000
+       30 | 2026-10-29  | cancelled   |   14400.00 | 9030.0000000000000000
+       28 | 2026-11-12  | completed   |   13500.00 | 9030.0000000000000000
+       35 | 2026-09-24  | accepted    |   12400.00 | 9030.0000000000000000
+        5 | 2026-11-03  | accepted    |   12400.00 | 9030.0000000000000000
+       21 | 2026-07-14  | accepted    |   10500.00 | 9030.0000000000000000
+       22 | 2026-07-07  | accepted    |   10400.00 | 9030.0000000000000000
+       23 | 2026-06-30  | accepted    |    9500.00 | 9030.0000000000000000
+(18 rows)
+
+SELECT
+    o.order_id,
+    o.accepted_on,
+    o.planned_completion_on,
+    CURRENT_DATE - o.planned_completion_on AS days_overdue,
+    o.status,
+    e.full_name AS employee_name,
+    d.brand || ' ' || d.model AS device
+FROM orders o
+JOIN devices   d ON d.device_id   = o.device_id
+JOIN employees e ON e.employee_id = o.employee_id
+WHERE o.status IN ('accepted', 'in_progress')
+  AND o.planned_completion_on < CURRENT_DATE
+ORDER BY o.planned_completion_on;
+ order_id | accepted_on | planned_completion_on | days_overdue |   status    |      employee_name       |        device         
+----------+-------------+-----------------------+--------------+-------------+--------------------------+-----------------------
+       23 | 2026-06-30  | 2026-07-08            |          163 | accepted    | Морозова Елена Сергеевна | Lenovo ThinkPad T14
+       47 | 2026-07-02  | 2026-07-14            |          157 | accepted    | Морозова Елена Сергеевна | ASUS Zenbook 14
+       22 | 2026-07-07  | 2026-07-14            |          157 | accepted    | Волков Дмитрий Игоревич  | Xiaomi Redmi Note 12
+       46 | 2026-07-09  | 2026-07-20            |          151 | accepted    | Волков Дмитрий Игоревич  | Dell Inspiron 15
+       21 | 2026-07-14  | 2026-07-20            |          151 | accepted    | Соколова Анна Павловна   | Samsung Galaxy S23
+       45 | 2026-07-16  | 2026-07-26            |          145 | in_progress | Соколова Анна Павловна   | Huawei MatePad 11
+       18 | 2026-08-04  | 2026-08-06            |          134 | in_progress | Волков Дмитрий Игоревич  | Dell Inspiron 15
+       43 | 2026-07-30  | 2026-08-07            |          133 | accepted    | Морозова Елена Сергеевна | Apple MacBook Air
+       42 | 2026-08-06  | 2026-08-08            |          132 | accepted    | Волков Дмитрий Игоревич  | HP Pavilion 15
+       41 | 2026-08-13  | 2026-08-19            |          121 | accepted    | Соколова Анна Павловна   | Lenovo ThinkPad T14
+       19 | 2026-07-28  | 2026-08-21            |          119 | accepted    | Морозова Елена Сергеевна | ASUS Zenbook 14
+       17 | 2026-08-11  | 2026-09-02            |          107 | accepted    | Соколова Анна Павловна   | Huawei MatePad 11
+       15 | 2026-08-25  | 2026-09-14            |           95 | accepted    | Морозова Елена Сергеевна | Apple MacBook Air
+       39 | 2026-08-27  | 2026-09-20            |           89 | accepted    | Морозова Елена Сергеевна | Samsung Galaxy S23
+       14 | 2026-09-01  | 2026-09-20            |           89 | accepted    | Волков Дмитрий Игоревич  | HP Pavilion 15
+       38 | 2026-09-03  | 2026-09-26            |           83 | accepted    | Волков Дмитрий Игоревич  | Apple iPhone 13
+       13 | 2026-09-08  | 2026-09-26            |           83 | accepted    | Соколова Анна Павловна   | Lenovo ThinkPad T14
+       37 | 2026-09-10  | 2026-10-02            |           77 | accepted    | Соколова Анна Павловна   | ASUS Zenbook 14
+       11 | 2026-09-22  | 2026-10-08            |           71 | accepted    | Морозова Елена Сергеевна | Samsung Galaxy S23
+       35 | 2026-09-24  | 2026-10-14            |           65 | accepted    | Морозова Елена Сергеевна | Huawei MatePad 11
+       34 | 2026-10-01  | 2026-10-20            |           59 | accepted    | Волков Дмитрий Игоревич  | Samsung Galaxy Tab S9
+        9 | 2026-10-06  | 2026-10-20            |           59 | in_progress | Соколова Анна Павловна   | ASUS Zenbook 14
+       33 | 2026-10-08  | 2026-10-26            |           53 | accepted    | Соколова Анна Павловна   | Apple MacBook Air
+        6 | 2026-10-27  | 2026-10-29            |           50 | accepted    | Волков Дмитрий Игоревич  | Samsung Galaxy Tab S9
+        7 | 2026-10-20  | 2026-11-01            |           47 | accepted    | Морозова Елена Сергеевна | Huawei MatePad 11
+       31 | 2026-10-22  | 2026-11-07            |           41 | accepted    | Морозова Елена Сергеевна | Lenovo ThinkPad T14
+        5 | 2026-11-03  | 2026-11-13            |           35 | accepted    | Соколова Анна Павловна   | Apple MacBook Air
+       29 | 2026-11-05  | 2026-11-19            |           29 | accepted    | Соколова Анна Павловна   | Samsung Galaxy S23
+        3 | 2026-11-17  | 2026-11-25            |           23 | accepted    | Морозова Елена Сергеевна | Lenovo ThinkPad T14
+        2 | 2026-11-24  | 2026-12-01            |           17 | accepted    | Волков Дмитрий Игоревич  | Xiaomi Redmi Note 12
+       27 | 2026-11-19  | 2026-12-01            |           17 | in_progress | Морозова Елена Сергеевна | Huawei MatePad 11
+        1 | 2026-12-01  | 2026-12-07            |           11 | accepted    | Соколова Анна Павловна   | Samsung Galaxy S23
+       26 | 2026-11-26  | 2026-12-07            |           11 | accepted    | Волков Дмитрий Игоревич  | Samsung Galaxy Tab S9
+       25 | 2026-12-03  | 2026-12-13            |            5 | accepted    | Соколова Анна Павловна   | Apple MacBook Air
+(34 rows)
+
+SELECT
+    s.service_id,
+    s.name,
+    s.category,
+    SUM(oi.quantity)        AS total_quantity,
+    COUNT(DISTINCT oi.order_id) AS orders_count
+FROM services s
+JOIN order_items oi ON oi.service_id = s.service_id
+GROUP BY s.service_id, s.name, s.category
+ORDER BY total_quantity DESC, s.name
+LIMIT 5;
+ service_id |            name            |  category   | total_quantity | orders_count 
+------------+----------------------------+-------------+----------------+--------------
+          9 | Настройка и перенос данных | software    |             22 |           10
+          1 | Диагностика устройства     | diagnostics |             21 |           10
+         10 | Профилактика планшета      | maintenance |             21 |           10
+          8 | Замена клавиатуры ноутбука | repair      |             20 |           10
+          2 | Замена экрана смартфона    | repair      |             20 |           10
+(5 rows)
+
+WITH month_orders AS (
+    SELECT o.order_id, o.status
+    FROM orders o
+    WHERE date_trunc('month', o.accepted_on)
+          = date_trunc('month', CURRENT_DATE) - INTERVAL '1 month'  -- выбранный месяц
+),
+month_costs AS (
+    SELECT oi.order_id, SUM(oi.quantity * oi.unit_price) AS total_cost
+    FROM order_items oi
+    JOIN month_orders mo ON mo.order_id = oi.order_id
+    WHERE mo.status = 'completed'
+    GROUP BY oi.order_id
+)
+SELECT
+    (date_trunc('month', CURRENT_DATE) - INTERVAL '1 month')::date AS month,
+    COUNT(*) FILTER (WHERE mo.status = 'accepted')   AS accepted_cnt,
+    COUNT(*) FILTER (WHERE mo.status = 'in_progress') AS in_progress_cnt,
+    COUNT(*) FILTER (WHERE mo.status = 'completed')  AS completed_cnt,
+    COUNT(*) FILTER (WHERE mo.status = 'cancelled')  AS cancelled_cnt,
+    COUNT(*)                                        AS total_orders,
+    COALESCE((SELECT SUM(total_cost) FROM month_costs), 0) AS completed_cost
+FROM month_orders mo
+GROUP BY 1;
+   month    | accepted_cnt | in_progress_cnt | completed_cnt | cancelled_cnt | total_orders | completed_cost 
+------------+--------------+-----------------+---------------+---------------+--------------+----------------
+ 2026-11-01 |            5 |               1 |             2 |             1 |            9 |       18600.00
+(1 row)
+

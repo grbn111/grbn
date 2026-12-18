@@ -1,0 +1,56 @@
+SET
+--- N01 (A03): заказ с несуществующим устройством
+BEGIN
+psql:evidence/constraint_checks.sql:11: ERROR:  insert or update on table "orders" violates foreign key constraint "orders_device_id_fkey"
+DETAIL:  Key (device_id)=(999999) is not present in table "devices".
+ROLLBACK
+--- N02 (A03): устройство несуществующего клиента
+BEGIN
+psql:evidence/constraint_checks.sql:17: ERROR:  insert or update on table "devices" violates foreign key constraint "devices_client_id_fkey"
+DETAIL:  Key (client_id)=(999999) is not present in table "clients".
+ROLLBACK
+--- N03 (A04): дубликат телефона клиента (UNIQUE)
+BEGIN
+psql:evidence/constraint_checks.sql:22: ERROR:  duplicate key value violates unique constraint "uq_clients_phone"
+DETAIL:  Key (phone)=(+79000000001) already exists.
+ROLLBACK
+--- N04 (A04): повтор услуги в одном заказе (UNIQUE)
+BEGIN
+psql:evidence/constraint_checks.sql:28: ERROR:  duplicate key value violates unique constraint "uq_order_items_order_service"
+DETAIL:  Key (order_id, service_id)=(1, 5) already exists.
+ROLLBACK
+--- N05 (A04): недопустимый статус заказа (CHECK)
+BEGIN
+psql:evidence/constraint_checks.sql:33: ERROR:  new row for relation "orders" violates check constraint "ck_orders_status"
+DETAIL:  Failing row contains (10054, 1, 1, unknown, 2026-12-18, null, null, null, 2026-12-18 21:07:20.714204+05).
+ROLLBACK
+--- N06 (A04): завершённый заказ без фактической даты (CHECK)
+BEGIN
+psql:evidence/constraint_checks.sql:38: ERROR:  new row for relation "orders" violates check constraint "ck_orders_completed_date"
+DETAIL:  Failing row contains (10055, 1, 1, completed, 2026-12-18, null, null, null, 2026-12-18 21:07:20.714467+05).
+ROLLBACK
+--- N07 (A04): завершение раньше даты приёма (CHECK)
+BEGIN
+psql:evidence/constraint_checks.sql:44: ERROR:  new row for relation "orders" violates check constraint "ck_orders_completed_after_accepted"
+DETAIL:  Failing row contains (10056, 1, 1, completed, 2026-12-18, null, 2026-12-17, null, 2026-12-18 21:07:20.714827+05).
+ROLLBACK
+--- N08 (A04): нулевое количество в позиции (CHECK)
+BEGIN
+psql:evidence/constraint_checks.sql:49: ERROR:  new row for relation "order_items" violates check constraint "ck_order_items_quantity"
+DETAIL:  Failing row contains (1, 1, 5, 0, 1500.00).
+ROLLBACK
+--- N09 (A04): отрицательная цена услуги (CHECK)
+BEGIN
+psql:evidence/constraint_checks.sql:54: ERROR:  new row for relation "services" violates check constraint "ck_services_price"
+DETAIL:  Failing row contains (1, Диагностика устройства, Полная проверка неисправности, diagnostics, -1.00, t).
+ROLLBACK
+--- N10 (A04): клиент без ФИО (NOT NULL)
+BEGIN
+psql:evidence/constraint_checks.sql:59: ERROR:  null value in column "full_name" of relation "clients" violates not-null constraint
+DETAIL:  Failing row contains (22, null, +79999999999, null, null, 2026-12-18 21:07:20.716874+05).
+ROLLBACK
+--- N11: удаление клиента, у которого есть устройства (RESTRICT)
+BEGIN
+psql:evidence/constraint_checks.sql:64: ERROR:  update or delete on table "clients" violates foreign key constraint "devices_client_id_fkey" on table "devices"
+DETAIL:  Key (client_id)=(1) is still referenced from table "devices".
+ROLLBACK

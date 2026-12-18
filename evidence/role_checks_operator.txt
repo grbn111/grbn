@@ -1,0 +1,51 @@
+SET
+--- R00: текущая роль
+ current_user 
+--------------
+ sc_operator
+(1 row)
+
+--- R01: SELECT orders
+ count 
+-------
+ 10050
+(1 row)
+
+--- R02: INSERT orders + order_items
+BEGIN
+INSERT 0 1
+INSERT 0 1
+ROLLBACK
+--- R03: UPDATE orders
+BEGIN
+UPDATE 1
+ROLLBACK
+--- R04: DELETE orders
+BEGIN
+psql:evidence/role_checks.sql:23: ERROR:  permission denied for table orders
+ROLLBACK
+--- R05: INSERT services (справочник)
+BEGIN
+psql:evidence/role_checks.sql:27: ERROR:  permission denied for table services
+ROLLBACK
+--- R06: UPDATE clients (справочник)
+BEGIN
+psql:evidence/role_checks.sql:31: ERROR:  permission denied for table clients
+ROLLBACK
+--- R07: CREATE TABLE
+BEGIN
+psql:evidence/role_checks.sql:35: ERROR:  permission denied for schema service_center
+LINE 1: CREATE TABLE service_center.role_test (id INT);
+                     ^
+ROLLBACK
+--- R08: CREATE TEMP TABLE
+BEGIN
+psql:evidence/role_checks.sql:39: ERROR:  permission denied to create temporary tables in database "service_center_db"
+LINE 1: CREATE TEMP TABLE role_test (id INT);
+                          ^
+ROLLBACK
+--- R09: CREATE ROLE
+BEGIN
+psql:evidence/role_checks.sql:43: ERROR:  permission denied to create role
+DETAIL:  Only roles with the CREATEROLE attribute may create roles.
+ROLLBACK

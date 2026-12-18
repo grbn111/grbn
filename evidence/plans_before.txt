@@ -1,0 +1,72 @@
+SET
+=== QUERY A (Q08): overdue orders — status + planned_completion_on ===
+                                                             QUERY PLAN                                                             
+------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=715.99..728.37 rows=4953 width=480) (actual time=2.586..2.709 rows=4959 loops=1)
+   Sort Key: o.planned_completion_on
+   Sort Method: quicksort  Memory: 735kB
+   Buffers: shared hit=140
+   ->  Hash Join  (cost=24.50..412.02 rows=4953 width=480) (actual time=0.043..2.012 rows=4959 loops=1)
+         Hash Cond: (o.employee_id = e.employee_id)
+         Buffers: shared hit=137
+         ->  Hash Join  (cost=12.03..336.51 rows=4953 width=470) (actual time=0.024..1.373 rows=4959 loops=1)
+               Hash Cond: (o.device_id = d.device_id)
+               Buffers: shared hit=136
+               ->  Seq Scan on orders o  (cost=0.00..310.88 rows=4953 width=42) (actual time=0.005..0.930 rows=4959 loops=1)
+                     Filter: (((status)::text = ANY ('{accepted,in_progress}'::text[])) AND (planned_completion_on < CURRENT_DATE))
+                     Rows Removed by Filter: 5091
+                     Buffers: shared hit=135
+               ->  Hash  (cost=10.90..10.90 rows=90 width=444) (actual time=0.009..0.010 rows=30 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 10kB
+                     Buffers: shared hit=1
+                     ->  Seq Scan on devices d  (cost=0.00..10.90 rows=90 width=444) (actual time=0.004..0.005 rows=30 loops=1)
+                           Buffers: shared hit=1
+         ->  Hash  (cost=11.10..11.10 rows=110 width=426) (actual time=0.012..0.012 rows=5 loops=1)
+               Buckets: 1024  Batches: 1  Memory Usage: 9kB
+               Buffers: shared hit=1
+               ->  Seq Scan on employees e  (cost=0.00..11.10 rows=110 width=426) (actual time=0.006..0.007 rows=5 loops=1)
+                     Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=299
+ Planning Time: 1.888 ms
+ Execution Time: 2.893 ms
+(28 rows)
+
+
+=== QUERY B (Q03 filtered): orders of device_id = 7 ===
+                                                                    QUERY PLAN                                                                    
+--------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=306.35..307.19 rows=335 width=890) (actual time=0.446..0.454 rows=335 loops=1)
+   Sort Key: o.accepted_on DESC
+   Sort Method: quicksort  Memory: 74kB
+   Buffers: shared hit=146
+   ->  Nested Loop  (cost=0.44..292.30 rows=335 width=890) (actual time=0.030..0.400 rows=335 loops=1)
+         Buffers: shared hit=146
+         ->  Nested Loop  (cost=0.29..280.49 rows=335 width=884) (actual time=0.021..0.321 rows=335 loops=1)
+               Buffers: shared hit=142
+               ->  Nested Loop  (cost=0.29..16.52 rows=1 width=862) (actual time=0.016..0.017 rows=1 loops=1)
+                     Buffers: shared hit=7
+                     ->  Index Scan using devices_pkey on devices d  (cost=0.14..8.16 rows=1 width=452) (actual time=0.009..0.009 rows=1 loops=1)
+                           Index Cond: (device_id = 7)
+                           Buffers: shared hit=5
+                     ->  Index Scan using clients_pkey on clients c  (cost=0.14..8.16 rows=1 width=426) (actual time=0.005..0.005 rows=1 loops=1)
+                           Index Cond: (client_id = d.client_id)
+                           Buffers: shared hit=2
+               ->  Seq Scan on orders o  (cost=0.00..260.62 rows=335 width=38) (actual time=0.005..0.284 rows=335 loops=1)
+                     Filter: (device_id = 7)
+                     Rows Removed by Filter: 9715
+                     Buffers: shared hit=135
+         ->  Memoize  (cost=0.15..0.31 rows=1 width=426) (actual time=0.000..0.000 rows=1 loops=335)
+               Cache Key: o.employee_id
+               Cache Mode: logical
+               Hits: 333  Misses: 2  Evictions: 0  Overflows: 0  Memory Usage: 1kB
+               Buffers: shared hit=4
+               ->  Index Scan using employees_pkey on employees e  (cost=0.14..0.30 rows=1 width=426) (actual time=0.002..0.002 rows=1 loops=2)
+                     Index Cond: (employee_id = o.employee_id)
+                     Buffers: shared hit=4
+ Planning:
+   Buffers: shared hit=55
+ Planning Time: 1.086 ms
+ Execution Time: 0.500 ms
+(32 rows)
+
